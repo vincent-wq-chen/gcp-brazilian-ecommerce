@@ -4,8 +4,15 @@ from flask import Flask, send_from_directory, jsonify
 
 app = Flask(__name__, static_folder="static")
 
-# 可选：填入你现有的实时模拟器 Cloud Run URL，实现网页一键启停流式数据
 SIMULATOR_URL = os.environ.get("SIMULATOR_URL", "")
+
+@app.after_request
+def add_no_cache_headers(response):
+    # 强制浏览器和代理服务器不缓存 HTML 页面与 API 响应
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
+    return response
 
 @app.route("/")
 def index():
@@ -13,7 +20,6 @@ def index():
 
 @app.route("/charts")
 def charts():
-    # 把你 Colab 导出的 HTML 文件重命名为 olist_charts.html 放在 portal/static/ 下即可
     return send_from_directory("static", "olist_charts.html")
 
 @app.route("/api/stream/<action>", methods=["POST"])
