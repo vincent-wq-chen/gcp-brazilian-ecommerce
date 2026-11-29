@@ -35,3 +35,11 @@ jobs:
           gcloud auth list
           gcloud config set project project-e6cc16fd-3698-47ad-880
           gcloud run services list --region=us-central1
+
+      - name: Deploy Simulator to Cloud Run
+        run: |
+          gcloud run deploy olist-realtime-simulator \
+            --source ./simulator \
+            --region us-central1 \
+            --platform managed \
+            --allow-unauthenticated
