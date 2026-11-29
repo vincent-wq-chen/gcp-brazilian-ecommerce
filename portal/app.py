@@ -8,7 +8,6 @@ SIMULATOR_URL = os.environ.get("SIMULATOR_URL", "")
 
 @app.after_request
 def add_no_cache_headers(response):
-    # 强制浏览器和代理服务器不缓存 HTML 页面与 API 响应
     response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     response.headers["Pragma"] = "no-cache"
     response.headers["Expires"] = "0"
@@ -27,7 +26,7 @@ def control_stream(action):
     if action not in ("start", "stop") or not SIMULATOR_URL:
         return jsonify({"status": "skipped", "message": "Simulator URL not configured"}), 200
     try:
-        resp = requests.post(f"{SIMULATOR_URL.rstrip('/')}/{action}", timeout=10)
+        resp = requests.get(f"{SIMULATOR_URL.rstrip('/')}/{action}", timeout=10)
         return jsonify({"status": "ok", "code": resp.status_code, "detail": resp.text}), 200
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
