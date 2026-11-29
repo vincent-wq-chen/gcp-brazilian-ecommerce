@@ -1,0 +1,42 @@
+name: Deploy Analytics Portal to Cloud Run
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'portal/**'
+      - '.github/workflows/deploy-portal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud via WIF
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: 'projects/281210940586/locations/global/workloadIdentityPools/github-pool/providers/github-provider'
+          service_account: 'olist-pipeline-sa@project-e6cc16fd-3698-47ad-880.iam.gserviceaccount.com'
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build and Deploy to Cloud Run
+        run: |
+          gcloud config set project project-e6cc16fd-3698-47ad-880
+          gcloud run deploy olist-analytics-portal \
+            --source ./portal \
+            --region us-central1 \
+            --platform managed \
+            --allow-unauthenticated \
+            --memory 512Mi \
+            --max-instances 2
